@@ -1,0 +1,41 @@
+### Kịch bản 1: Đăng nhập hệ thống để lấy Token
+POST http://localhost:8080/api/inventory/auth/login
+Content-Type: application/json
+
+{
+  "username": "quang_hoang",
+  "password": "123456"
+}
+
+> {%
+    client.global.set("auth_token", response.body.data.accessToken);
+    client.global.set("refresh_token", response.body.data.refreshToken);
+%}
+
+
+### Kịch bản 2: Gọi API thống kê (Sử dụng Access Token vừa tự động lưu)
+GET http://localhost:8080/api/inventory/orders/my-summary
+Authorization: Bearer {{auth_token}}
+
+
+### Kịch bản 3: Thử nghiệm tính năng làm mới Access Token bằng Refresh Token
+POST http://localhost:8080/api/inventory/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh_token}}"
+}
+
+> {%
+    client.global.set("auth_token", response.body.data.accessToken);
+%}
+
+
+### Kịch bản 4: Gọi API Đăng xuất để hủy phiên làm việc
+POST http://localhost:8080/api/inventory/auth/logout
+Authorization: Bearer {{auth_token}}
+
+
+### Kịch bản 5: Gọi lại API thống kê bằng Token cũ để kiểm tra (Kỳ vọng lỗi 401)
+GET http://localhost:8080/api/inventory/orders/my-summary
+Authorization: Bearer {{auth_token}}
